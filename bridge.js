@@ -8,9 +8,9 @@
 const VERSION = '12.11.0';
 
 const LOCAL = {
-  app: './vendor/firebase-app.js',
-  auth: './vendor/firebase-auth.js',
-  fs: './vendor/firebase-firestore.js'
+  app: './firebase-app.js',
+  auth: './firebase-auth.js',
+  fs: './firebase-firestore.js'
 };
 const CDN = {
   app: 'https://www.gstatic.com/firebasejs/' + VERSION + '/firebase-app.js',
