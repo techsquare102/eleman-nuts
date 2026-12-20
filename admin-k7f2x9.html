@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — محمصات الإيمان</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081020'/%3E%3Cpath d='M32 10c7 5 11 10.5 11 17 0 7.2-5 12.8-11 18-6-5.2-11-10.8-11-18 0-6.5 4-12 11-17z' fill='%23d9a93b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="a-head">
+  <div class="a-wrap a-head-in">
+    <div class="a-brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f6dfa0"/><stop offset=".5" stop-color="#e0b451"/><stop offset="1" stop-color="#b9821c"/>
+        </linearGradient></defs>
+        <path d="M32 3.5 56.5 17.6v28.8L32 60.5 7.5 46.4V17.6z" fill="none" stroke="url(#g)" stroke-width="2"/>
+        <path d="M32 14.5c6.6 4.7 10.7 10.1 10.7 16.7 0 7-4.8 12.4-10.7 17.3-5.9-4.9-10.7-10.3-10.7-17.3 0-6.6 4.1-12 10.7-16.7z" fill="url(#g)"/>
+      </svg>
+      <div>
+        <strong>لوحة تحكم الأصناف</strong>
+        <span>محمصات الإيمان · E1</span>
+      </div>
+    </div>
+    <div class="a-head-actions">
+      <a class="a-link" href="index.html" target="_blank" rel="noopener">معاينة الموقع</a>
+      <button class="a-btn a-btn-ghost" id="signOut" type="button" hidden>خروج</button>
+    </div>
+  </div>
+</header>
+
+<main class="a-wrap a-main">
+
+  <!-- تنبيه: Firebase لسه مش متظبط -->
+  <section class="a-note" id="setupNotice" hidden>
+    <b>لسه محتاج تربط Firebase</b>
+    <p>افتح ملف <code>firebase-config.js</code> في الريبو وحط <code>apiKey</code> و <code>projectId</code> بتوع مشروعك، وبعدها اعمل Refresh للصفحة دي.</p>
+  </section>
+
+  <!-- تسجيل الدخول -->
+  <section class="login" id="loginView">
+    <h1>تسجيل الدخول</h1>
+    <p class="a-sub">بالإيميل والباسورد اللي عملتهم في Firebase ← Authentication.</p>
+    <form id="loginForm" class="a-form" novalidate>
+      <label>الإيميل
+        <input type="email" id="email" autocomplete="username" dir="ltr" placeholder="admin@example.com" required>
+      </label>
+      <label>الباسورد
+        <input type="password" id="pass" autocomplete="current-password" dir="ltr" placeholder="••••••••" required>
+      </label>
+      <button class="a-btn a-btn-gold" type="submit" id="loginBtn">دخول</button>
+      <p class="a-err" id="loginErr" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- الداشبورد -->
+  <section id="dashView" hidden>
+    <div class="a-toolbar">
+      <div>
+        <h1>الأصناف</h1>
+        <p class="a-sub"><span id="pCount">0</span> صنف · التعديل هنا بيظهر على الموقع فورًا</p>
+      </div>
+      <div class="a-toolbar-actions">
+        <button class="a-btn a-btn-ghost" id="refreshBtn" type="button">تحديث</button>
+        <button class="a-btn a-btn-gold" id="newBtn" type="button">+ صنف جديد</button>
+      </div>
+    </div>
+    <p class="a-err" id="dashErr" role="alert" hidden></p>
+    <div class="a-list" id="list"></div>
+    <p class="a-empty" id="listEmpty" hidden>مفيش أصناف لسه — اضغط «صنف جديد».</p>
+  </section>
+</main>
+
+<!-- محرر الصنف -->
+<div class="a-modal" id="modal" hidden>
+  <div class="a-modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="a-modal-head">
+      <h2 id="mTitle">صنف جديد</h2>
+      <button class="a-icon" id="mClose" type="button" aria-label="قفل">✕</button>
+    </div>
+
+    <form id="pForm" class="a-form" novalidate>
+      <input type="hidden" id="pId">
+      <label>اسم الصنف
+        <input type="text" id="pName" placeholder="مثال: كاجو محمص" required>
+      </label>
+
+      <div class="a-row2">
+        <label>القسم
+          <select id="pCat">
+            <option value="nuts">مكسرات</option>
+            <option value="dates">تمر</option>
+            <option value="seeds">لب ومسليات</option>
+            <option value="bars">بارات Nuttymax</option>
+          </select>
+        </label>
+        <label>الترتيب (اختياري)
+          <input type="number" id="pOrder" min="0" step="1" placeholder="1">
+        </label>
+      </div>
+
+      <label>رابط الصورة (اختياري)
+        <input type="text" id="pImg" dir="ltr" placeholder="images/cashew.jpg أو https://...">
+      </label>
+
+      <label class="a-check">
+        <input type="checkbox" id="pActive" checked>
+        <span>متاح للبيع (ظاهر على الموقع)</span>
+      </label>
+
+      <fieldset class="a-weights">
+        <legend>الأوزان والأسعار</legend>
+        <div id="wRows"></div>
+        <button class="a-btn a-btn-ghost a-btn-sm" id="addW" type="button">+ إضافة وزن</button>
+      </fieldset>
+
+      <p class="a-err" id="pErr" role="alert" hidden></p>
+
+      <div class="a-modal-foot">
+        <button class="a-btn a-btn-ghost" type="button" id="cancelBtn">إلغاء</button>
+        <button class="a-btn a-btn-gold" type="submit" id="saveBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="a-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="firebase-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

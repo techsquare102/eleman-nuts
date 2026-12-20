@@ -1,0 +1,33 @@
+rules_version = '2';
+
+/* ============================================================
+   قواعد Firestore لمحمصات الإيمان
+   - أي حد يقدر يقرا الأصناف (الصفحة العامة)
+   - الكتابة (إضافة/تعديل/حذف) لحساب الأدمن بس
+   ============================================================ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // بيانات المتجر: كل حاجة تحت /products
+    match /products/{productId} {
+
+      // قراءة عامة عشان الصفحة العامة تعرض الأصناف
+      allow read: if true;
+
+      // الكتابة للأدمن فقط — بدّل النص ده بـ UID بتاع حساب الأدمن
+      // (تلاقي الـ UID في Firebase Console ← Authentication ← Users ← User UID)
+      allow create, update, delete: if isAdmin();
+
+      function isAdmin() {
+        return request.auth != null
+            && request.auth.uid == 'PUT_ADMIN_UID_HERE';
+      }
+    }
+
+    // أي مسار تاني: ممنوع تمامًا
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
