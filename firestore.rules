@@ -13,7 +13,7 @@ service cloud.firestore {
     // Firebase Console ← Authentication ← Users ← User UID
     function isAdmin() {
       return request.auth != null
-          && request.auth.uid == 'PUT_ADMIN_UID_HERE';
+          && request.auth.uid == 'vqkxIjpYJ5VqqyEsiLD1LawZTFy1';
     }
 
     // الأصناف: قراءة للكل، كتابة للأدمن
