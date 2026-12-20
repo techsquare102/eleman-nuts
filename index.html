@@ -18,7 +18,7 @@
 
 <header class="head" id="head">
   <div class="wrap head-in">
-    <a class="brand" href="#top" aria-label="محمصات الإيمان — الصفحة الرئيسية">
+    <a class="brand" href="#top" aria-label="الصفحة الرئيسية">
       <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
         <defs>
           <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
@@ -30,8 +30,8 @@
         <path d="M32 20v27" stroke="#0a1628" stroke-width="1.5" opacity=".5"/>
       </svg>
       <span class="brand-txt">
-        <strong>محمصات الإيمان</strong>
-        <em>E1 · EMAN NUTS</em>
+        <strong data-shop="name">محمصات الإيمان</strong>
+        <em data-shop="nameEn">E1 · EMAN NUTS</em>
       </span>
     </a>
 
@@ -55,8 +55,8 @@
     <div class="wrap hero-in">
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span> محمصة مصرية · تحميص طازج يوميًا</p>
-        <h1>أجود المكسرات<br><span class="gold-txt">لأنفع اللحظات</span></h1>
-        <p class="lead">من قلب المحمصة لسفرتك: مكسرات مختارة حبة حبة، تمر سعودي رطب، لب ومسليات، وبارات Nuttymax. تحميص على دفعات صغيرة عشان الطعم يوصلك طازة.</p>
+        <h1 data-shop="tagline"><span class="line1">أجود المكسرات</span><br><span class="gold-txt line2">لأنفع اللحظات</span></h1>
+        <p class="lead" data-shop="lead">من قلب المحمصة لسفرتك: مكسرات مختارة حبة حبة، تمر سعودي رطب، لب ومسليات، وبارات Nuttymax. تحميص على دفعات صغيرة عشان الطعم يوصلك طازة.</p>
         <div class="hero-cta">
           <a class="btn btn-gold" href="#products">اتفرج على الأصناف</a>
           <button class="btn btn-ghost" id="heroWa" type="button">
@@ -135,27 +135,35 @@
         <h2>كلمنا واطلب براحتك</h2>
         <p class="sec-note">اطلب على واتساب أو كلمنا على أي رقم من الأرقام دي.</p>
       </div>
-      <div class="contact-cards">
-        <a class="cc" href="https://wa.me/201026055521" target="_blank" rel="noopener">
-          <span class="cc-ico">واتساب</span>
-          <b dir="ltr">0102 605 5521</b>
-          <small>الرقم الأساسي للطلبات</small>
-        </a>
-        <a class="cc" href="tel:+201026055539">
-          <span class="cc-ico">تليفون</span>
-          <b dir="ltr">0102 605 5539</b>
-          <small>اتصال مباشر</small>
-        </a>
-        <a class="cc" href="tel:+201026055528">
-          <span class="cc-ico">تليفون</span>
-          <b dir="ltr">0102 605 5528</b>
-          <small>اتصال مباشر</small>
-        </a>
-        <a class="cc" href="https://www.instagram.com/elemannuts" target="_blank" rel="noopener">
-          <span class="cc-ico">إنستجرام</span>
-          <b>@elemannuts</b>
-          <small>جديد الأصناف والعروض</small>
-        </a>
+      <div>
+        <div class="contact-cards">
+          <a class="cc" data-shop="phone1" href="https://wa.me/201026055521" target="_blank" rel="noopener">
+            <span class="cc-ico">واتساب</span>
+            <b dir="ltr">0102 605 5521</b>
+            <small>الرقم الأساسي للطلبات</small>
+          </a>
+          <a class="cc" data-shop="phone2" href="tel:+201026055539">
+            <span class="cc-ico">تليفون</span>
+            <b dir="ltr">0102 605 5539</b>
+            <small>اتصال مباشر</small>
+          </a>
+          <a class="cc" data-shop="phone3" href="tel:+201026055528">
+            <span class="cc-ico">تليفون</span>
+            <b dir="ltr">0102 605 5528</b>
+            <small>اتصال مباشر</small>
+          </a>
+          <a class="cc" data-shop="insta" href="https://www.instagram.com/elemannuts" target="_blank" rel="noopener">
+            <span class="cc-ico">إنستجرام</span>
+            <b>@elemannuts</b>
+            <small>جديد الأصناف والعروض</small>
+          </a>
+        </div>
+
+        <div class="shop-info" id="shopInfo">
+          <div data-row="address" hidden><span>العنوان</span><b data-shop="address"></b></div>
+          <div data-row="hours" hidden><span>المواعيد</span><b data-shop="hours"></b></div>
+          <div data-row="delivery" hidden><span>التوصيل</span><b data-shop="delivery"></b></div>
+        </div>
       </div>
     </div>
   </section>
@@ -164,14 +172,14 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand">
-      <strong>محمصات الإيمان</strong>
-      <span>E1 · EMAN NUTS — أجود المكسرات لأنفع اللحظات</span>
+      <strong data-shop="name">محمصات الإيمان</strong>
+      <span><span data-shop="nameEn">E1 · EMAN NUTS</span> — <span data-shop="taglineText">أجود المكسرات لأنفع اللحظات</span></span>
     </div>
     <div class="foot-links">
       <a href="#products">الأصناف</a>
       <a href="#about">المحمصة</a>
       <a href="#contact">تواصل</a>
-      <a href="https://www.instagram.com/elemannuts" target="_blank" rel="noopener">إنستجرام</a>
+      <a data-shop="insta" href="https://www.instagram.com/elemannuts" target="_blank" rel="noopener">إنستجرام</a>
     </div>
   </div>
 </footer>
@@ -207,7 +215,11 @@
   </div>
 
   <div class="drawer-foot">
-    <div class="total-row"><span>الإجمالي</span><b id="cartTotal">0 ج</b></div>
+    <div class="sum">
+      <div class="sum-row"><span>الأصناف</span><b id="cartSub">0 ج</b></div>
+      <div class="sum-row" id="deliveryRow"><span>التوصيل</span><b id="cartDelivery">—</b></div>
+      <div class="total-row"><span>الإجمالي</span><b id="cartTotal">0 ج</b></div>
+    </div>
     <button class="btn btn-gold btn-block" id="waOrder" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.8 8.4c.3-.6.6-.6 1-.6h.5c.2 0 .4 0 .6.5l.7 1.6c.1.3 0 .5-.2.7l-.5.6c-.1.2-.2.4 0 .7.4.7 1.4 1.8 2.4 2.2.3.1.5.1.7-.1l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .6-.3 1.5-.9 1.9-.6.4-1.7.6-2.7.2-1.9-.7-3.7-2.3-4.6-4-.6-1.2-.6-2.3-.2-3.1Z" fill="currentColor"/></svg>
       اطلب على واتساب
@@ -235,6 +247,6 @@
 </svg>
 
 <script src="firebase-config.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
