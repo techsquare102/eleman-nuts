@@ -10,10 +10,10 @@
 | `bridge.js` | كل التعامل مع Firebase (تحميل الموديولات) |
 | `firebase-config.js` | إعدادات مشروع Firebase |
 | `firestore.rules` | قواعد القراءة والكتابة |
-| `vendor/` | نسخة محلية من Firebase SDK (v12.11.0) |
+| `firebase-app.js` / `firebase-auth.js` / `firebase-firestore.js` | نسخة محلية من Firebase SDK (v12.11.0) |
 
 مفيش أي مكتبة واجهة خارجية ولا خطوط من النت: الستايل والخطوط كلها من
-نظام التشغيل، والـSDK بتاع Firebase محلي في `vendor/` (ولو ملف محلي
+نظام التشغيل، والـSDK بتاع Firebase محلي في ملفات `firebase-*.js` (ولو ملف محلي
 فشل تحميله، `bridge.js` بيقع على CDN بتاع جوجل تلقائيًا).
 
 ## 1) صور المنتجات
