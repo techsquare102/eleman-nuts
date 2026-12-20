@@ -4,6 +4,8 @@
    بدون أي مكتبات خارجية — JavaScript عادي
    ============================================================ */
 
+import { createBridge } from './bridge.js';
+
 (function () {
   'use strict';
 
@@ -47,13 +49,32 @@
       weights: [{ w: 'القطعة', p: 35 }, { w: 'علبة 12 قطعة', p: 390 }] }
   ];
 
+  /* ---------- 2.b) بيانات المحل (بتتعدل من لوحة التحكم) ----------
+     دي القيم الافتراضية، وأي حاجة تتكتب في settings/shop في Firestore
+     بتاخد مكانها. لو المستند فاضي، الموقع بيشتغل بالقيم دي. */
+  var SHOP = {
+    name: 'محمصات الإيمان',
+    nameEn: 'E1 · EMAN NUTS',
+    tagline: 'أجود المكسرات لأنفع اللحظات',
+    lead: 'من قلب المحمصة لسفرتك: مكسرات مختارة حبة حبة، تمر سعودي رطب، لب ومسليات، وبارات Nuttymax. تحميص على دفعات صغيرة عشان الطعم يوصلك طازة.',
+    phones: ['01026055521', '01026055539', '01026055528'],
+    whatsapp: '201026055521',
+    address: '',
+    areas: [],
+    deliveryPrice: 0,
+    hours: '',
+    instagram: 'https://www.instagram.com/elemannuts'
+  };
+
   /* ---------- 3) الحالة ---------- */
   var state = {
     products: [],
     filter: 'all',
     cart: loadCart(),
     sel: {},   // الوزن المختار لكل صنف
-    qty: {}    // الكمية المختارة لكل صنف
+    qty: {},   // الكمية المختارة لكل صنف
+    shop: SHOP,
+    wa: SHOP.whatsapp
   };
 
   /* ---------- 4) عناصر الصفحة ---------- */
@@ -66,6 +87,9 @@
     overlay: document.getElementById('overlay'),
     items: document.getElementById('cartItems'),
     cartEmpty: document.getElementById('cartEmpty'),
+    sub: document.getElementById('cartSub'),
+    delivery: document.getElementById('cartDelivery'),
+    deliveryRow: document.getElementById('deliveryRow'),
     total: document.getElementById('cartTotal'),
     toast: document.getElementById('toast'),
     err: document.getElementById('formErr')
@@ -104,62 +128,186 @@
     toast.t = setTimeout(function () { el.toast.classList.remove('is-on'); }, 2200);
   }
 
-  /* ---------- 6) قراءة الأصناف ---------- */
-  function firestoreReady() {
+  /* ---------- 6) قراءة الأصناف (Firestore لايف) ---------- */
+  var bridge = createBridge();
+
+  function configured() {
     return !!(CFG.apiKey && CFG.projectId &&
       String(CFG.apiKey).indexOf('PUT_') !== 0 &&
       String(CFG.projectId).indexOf('PUT_') !== 0);
   }
 
-  function fsText(v) { return v && v.stringValue ? v.stringValue : ''; }
-  function fsNum(v) {
-    if (!v) return 0;
-    if (v.integerValue != null) return Number(v.integerValue);
-    if (v.doubleValue != null) return Number(v.doubleValue);
-    return 0;
-  }
-
-  function mapDoc(doc) {
-    var f = doc.fields || {};
+  function mapDoc(id, data) {
     var weights = [];
-    var arr = f.weights && f.weights.arrayValue && f.weights.arrayValue.values;
-    if (arr) {
-      arr.forEach(function (item) {
-        var m = (item.mapValue && item.mapValue.fields) || {};
-        var w = fsText(m.w);
-        var p = fsNum(m.p);
-        if (w) weights.push({ w: w, p: p });
-      });
-    }
+    (data.weights || []).forEach(function (x) {
+      if (x && x.w) weights.push({ w: String(x.w), p: Number(x.p) || 0 });
+    });
     return {
-      id: (doc.name || '').split('/').pop(),
-      name: fsText(f.name) || 'صنف',
-      cat: fsText(f.cat) || 'nuts',
-      img: fsText(f.img),
-      active: f.active ? f.active.booleanValue !== false : true,
-      order: fsNum(f.order),
+      id: id,
+      name: data.name || 'صنف',
+      cat: data.cat || 'nuts',
+      img: data.img || '',
+      active: data.active !== false,
+      order: Number(data.order) || 0,
       weights: weights
     };
   }
 
-  function loadProducts() {
-    if (!firestoreReady()) return Promise.resolve(DEMO.slice());
-    var url = 'https://firestore.googleapis.com/v1/projects/' +
-      encodeURIComponent(CFG.projectId) +
-      '/databases/(default)/documents/products?pageSize=300&key=' +
-      encodeURIComponent(CFG.apiKey);
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (data) {
-      var list = (data.documents || []).map(mapDoc).filter(function (p) { return p.weights.length; });
-      if (!list.length) return DEMO.slice();
-      list.sort(function (a, b) { return (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name, 'ar'); });
-      return list;
-    }).catch(function (e) {
-      console.warn('Firestore غير متاح — بنعرض البيانات التجريبية', e);
-      return DEMO.slice();
+  function sortList(list) {
+    list.sort(function (a, b) {
+      return (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name, 'ar');
     });
+    return list;
+  }
+
+  function applyProducts(list) {
+    state.products = list;
+    renderChips();
+    renderGrid();
+    renderCart();
+  }
+
+  function subscribeProducts() {
+    if (!configured()) { applyProducts(DEMO.slice()); return; }
+
+    /* لو الأصناف موصلتش في 6 ثواني (نت بطيء أو Firestore لسه مش متظبط)
+       بنعرض البيانات المؤقتة، والاشتراك بيفضل شغال ويحدّث أول ما توصل. */
+    var got = false;
+    var fallback = setTimeout(function () {
+      if (got) return;
+      console.warn('E1: الأصناف اتأخرت — بيانات مؤقتة لحد ما توصل');
+      applyProducts(DEMO.slice());
+    }, 6000);
+
+    bridge.ensureDb().then(function (x) {
+      var fs = x.fs, db = x.db;
+      fs.onSnapshot(fs.collection(db, 'products'), function (snap) {
+        got = true;
+        clearTimeout(fallback);
+        var list = [];
+        snap.forEach(function (d) {
+          var p = mapDoc(d.id, d.data() || {});
+          if (p.weights.length) list.push(p);
+        });
+        sortList(list);
+        if (!list.length && CFG.useDemoWhenEmpty !== false) list = DEMO.slice();
+        applyProducts(list);
+      }, function (err) {
+        got = true;
+        clearTimeout(fallback);
+        console.warn('Firestore: مش قادر أقرا الأصناف — بيانات مؤقتة', err);
+        applyProducts(DEMO.slice());
+      });
+    }).catch(function (e) {
+      got = true;
+      clearTimeout(fallback);
+      console.warn('Firebase مش اتحمّل — بيانات مؤقتة', e);
+      applyProducts(DEMO.slice());
+    });
+  }
+
+  /* ---------- 6.b) بيانات المحل: قراءة وعرض ---------- */
+  function digits(v) { return String(v || '').replace(/\D/g, ''); }
+
+  function fmtPhone(v) {
+    var d = digits(v);
+    if (d.length === 11) return d.slice(0, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7);
+    return d;
+  }
+
+  function deliveryText(shop) {
+    var parts = [];
+    if (shop.deliveryPrice > 0) parts.push('التوصيل ' + money(shop.deliveryPrice));
+    if (shop.areas && shop.areas.length) parts.push(shop.areas.join('، '));
+    return parts.length ? parts.join(' · ') : '';
+  }
+
+  function setRow(name, value) {
+    var row = document.querySelector('[data-row="' + name + '"]');
+    if (!row) return;
+    var b = row.querySelector('[data-shop="' + name + '"]');
+    if (b) b.textContent = value || '';
+    row.hidden = !value;
+  }
+
+  function applySettings(raw) {
+    var src = raw || {};
+    var shop = {
+      name: src.name || SHOP.name,
+      nameEn: src.nameEn || SHOP.nameEn,
+      tagline: src.tagline || SHOP.tagline,
+      lead: src.lead || SHOP.lead,
+      phones: (src.phones && src.phones.length ? src.phones : SHOP.phones).slice(0, 3),
+      whatsapp: digits(src.whatsapp) || SHOP.whatsapp,
+      address: src.address || '',
+      areas: src.areas || [],
+      deliveryPrice: Number(src.deliveryPrice) || 0,
+      hours: src.hours || '',
+      instagram: src.instagram || SHOP.instagram
+    };
+    state.shop = shop;
+    state.wa = shop.whatsapp;
+
+    /* الاسم والوصف */
+    document.querySelectorAll('[data-shop="name"]').forEach(function (n) { n.textContent = shop.name; });
+    document.querySelectorAll('[data-shop="nameEn"]').forEach(function (n) { n.textContent = shop.nameEn; });
+    document.querySelectorAll('[data-shop="taglineText"]').forEach(function (n) { n.textContent = shop.tagline; });
+    document.querySelectorAll('[data-shop="lead"]').forEach(function (n) { n.textContent = shop.lead; });
+
+    /* الشعار الكبير: بنقسمه على سطرين */
+    var h1 = document.querySelector('[data-shop="tagline"]');
+    if (h1) {
+      var words = shop.tagline.split(' ');
+      var half = Math.ceil(words.length / 2);
+      var l1 = words.slice(0, half).join(' ');
+      var l2 = words.slice(half).join(' ');
+      h1.innerHTML = '<span class="line1">' + esc(l1) + '</span>' +
+        (l2 ? '<br><span class="gold-txt line2">' + esc(l2) + '</span>' : '');
+    }
+
+    /* الأرقام */
+    for (var i = 0; i < 3; i++) {
+      var card = document.querySelector('[data-shop="phone' + (i + 1) + '"]');
+      if (!card) continue;
+      var num = shop.phones[i];
+      if (!num) { card.hidden = true; continue; }
+      card.hidden = false;
+      var b = card.querySelector('b');
+      if (b) b.textContent = fmtPhone(num);
+      if (i === 0) {
+        card.setAttribute('href', 'https://wa.me/' + digits(num).replace(/^0/, '20'));
+        card.querySelector('.cc-ico').textContent = 'واتساب';
+        card.querySelector('small').textContent = 'الرقم الأساسي للطلبات';
+      } else {
+        card.setAttribute('href', 'tel:' + digits(num));
+      }
+    }
+
+    /* إنستجرام */
+    document.querySelectorAll('[data-shop="insta"]').forEach(function (a) {
+      if (shop.instagram) { a.hidden = false; a.setAttribute('href', shop.instagram); }
+      else { a.hidden = true; }
+    });
+
+    /* العنوان / المواعيد / التوصيل */
+    setRow('address', shop.address);
+    setRow('hours', shop.hours);
+    setRow('delivery', deliveryText(shop));
+
+    renderCart();
+  }
+
+  function subscribeSettings() {
+    if (!configured()) { applySettings(null); return; }
+    bridge.ensureDb().then(function (x) {
+      var fs = x.fs, db = x.db;
+      fs.onSnapshot(fs.doc(db, 'settings', 'shop'), function (snap) {
+        applySettings(snap.exists() ? snap.data() : null);
+      }, function (e) {
+        console.warn('settings: بيانات المحل الافتراضية', e);
+        applySettings(null);
+      });
+    }).catch(function () { applySettings(null); });
   }
 
   /* ---------- 7) رسم الصفحة ---------- */
@@ -235,8 +383,12 @@
       '</div>';
     }).join('');
 
+    var fee = Number(state.shop.deliveryPrice) || 0;
     el.cartEmpty.hidden = state.cart.length > 0;
-    el.total.textContent = money(total);
+    if (el.sub) el.sub.textContent = money(total);
+    if (el.deliveryRow) el.deliveryRow.hidden = !state.cart.length;
+    if (el.delivery) el.delivery.textContent = fee > 0 ? money(fee) : 'حسب المنطقة';
+    el.total.textContent = money(total + (state.cart.length ? fee : 0));
     el.count.textContent = count;
     el.count.hidden = count === 0;
     saveCart();
@@ -287,21 +439,24 @@
     var addr = (document.getElementById('cAddr').value || '').trim();
     var note = (document.getElementById('cNote').value || '').trim();
 
-    var total = 0;
+    var sub = 0;
     var lines = [];
     state.cart.forEach(function (it) {
       var line = it.p * it.qty;
-      total += line;
+      sub += line;
       lines.push('• ' + it.name + ' — ' + it.w + ' × ' + it.qty + ' = ' + money(line));
     });
 
-    var msg = 'طلب جديد من محمصات الإيمان:\n\n';
+    var fee = Number(state.shop.deliveryPrice) || 0;
+    var msg = 'طلب جديد من ' + state.shop.name + ':\n\n';
     msg += 'الاسم: ' + name + '\n';
     msg += 'الموبايل: ' + phone + '\n';
     msg += 'العنوان: ' + addr + '\n';
     if (note) msg += 'ملاحظات: ' + note + '\n';
     msg += '\nالأصناف:\n' + lines.join('\n');
-    msg += '\n\nالإجمالي: ' + money(total);
+    msg += '\n\nالأصناف (بدون توصيل): ' + money(sub);
+    msg += '\nالتوصيل: ' + (fee > 0 ? money(fee) : 'حسب المنطقة');
+    msg += '\nالإجمالي: ' + money(sub + fee);
     return msg;
   }
 
@@ -327,7 +482,7 @@
     }
     el.err.hidden = true;
 
-    var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage());
+    var url = 'https://wa.me/' + state.wa + '?text=' + encodeURIComponent(buildMessage());
     window.open(url, '_blank', 'noopener');
   }
 
@@ -380,20 +535,21 @@
 
   document.getElementById('heroWa').addEventListener('click', function () {
     if (state.cart.length) { openDrawer(); return; }
-    var hello = 'السلام عليكم، عايز أطلب من محمصات الإيمان 🌰';
-    window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(hello), '_blank', 'noopener');
+    var hello = 'السلام عليكم، عايز أطلب من ' + state.shop.name + ' 🌰';
+    window.open('https://wa.me/' + state.wa + '?text=' + encodeURIComponent(hello), '_blank', 'noopener');
   });
 
   /* ---------- 11) التشغيل ---------- */
-  state.products = DEMO.slice();
   renderChips();
-  renderGrid();
-  renderCart();
-
-  loadProducts().then(function (list) {
-    state.products = list;
-    renderChips();
+  if (configured()) {
+    /* هياكل فاضية لحد ما الأصناف توصل من Firestore */
+    el.empty.hidden = true;
+    el.grid.innerHTML = new Array(7).join('<div class="skel"></div>');
+  } else {
+    state.products = DEMO.slice();
     renderGrid();
-    renderCart();
-  });
+  }
+  renderCart();
+  subscribeSettings();
+  subscribeProducts();
 })();
