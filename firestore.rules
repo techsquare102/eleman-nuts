@@ -1,28 +1,31 @@
 rules_version = '2';
 
 /* ============================================================
-   قواعد Firestore لمحمصات الإيمان
-   - أي حد يقدر يقرا الأصناف (الصفحة العامة)
-   - الكتابة (إضافة/تعديل/حذف) لحساب الأدمن بس
+   قواعد Firestore — محمصات الإيمان (مشروع eleman-nuts)
+   - القراءة: عامة (الصفحة العامة بتعرض الأصناف وبيانات المحل)
+   - الكتابة: حساب الأدمن بس (إضافة/تعديل/حذف)
    ============================================================ */
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // بيانات المتجر: كل حاجة تحت /products
+    // ⬇️ حط هنا UID حساب الأدمن
+    // Firebase Console ← Authentication ← Users ← User UID
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.uid == 'PUT_ADMIN_UID_HERE';
+    }
+
+    // الأصناف: قراءة للكل، كتابة للأدمن
     match /products/{productId} {
-
-      // قراءة عامة عشان الصفحة العامة تعرض الأصناف
       allow read: if true;
-
-      // الكتابة للأدمن فقط — بدّل النص ده بـ UID بتاع حساب الأدمن
-      // (تلاقي الـ UID في Firebase Console ← Authentication ← Users ← User UID)
       allow create, update, delete: if isAdmin();
+    }
 
-      function isAdmin() {
-        return request.auth != null
-            && request.auth.uid == 'PUT_ADMIN_UID_HERE';
-      }
+    // بيانات المحل: قراءة للكل، كتابة للأدمن
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // أي مسار تاني: ممنوع تمامًا
