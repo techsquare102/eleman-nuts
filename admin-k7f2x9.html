@@ -22,7 +22,7 @@
         <path d="M32 14.5c6.6 4.7 10.7 10.1 10.7 16.7 0 7-4.8 12.4-10.7 17.3-5.9-4.9-10.7-10.3-10.7-17.3 0-6.6 4.1-12 10.7-16.7z" fill="url(#g)"/>
       </svg>
       <div>
-        <strong>لوحة تحكم الأصناف</strong>
+        <strong>لوحة التحكم</strong>
         <span>محمصات الإيمان · E1</span>
       </div>
     </div>
@@ -59,6 +59,18 @@
 
   <!-- الداشبورد -->
   <section id="dashView" hidden>
+
+    <div class="a-saved" id="savedBanner" hidden>
+      <span aria-hidden="true">✅</span>
+      <span id="savedText">تم الحفظ — التغييرات ظهرت على الموقع</span>
+    </div>
+
+    <div class="a-tabs">
+      <button class="a-tab is-on" id="tabProducts" type="button">الأصناف</button>
+      <button class="a-tab" id="tabSettings" type="button">إعدادات المحل</button>
+    </div>
+
+    <div id="paneProducts">
     <div class="a-toolbar">
       <div>
         <h1>الأصناف</h1>
@@ -72,6 +84,72 @@
     <p class="a-err" id="dashErr" role="alert" hidden></p>
     <div class="a-list" id="list"></div>
     <p class="a-empty" id="listEmpty" hidden>مفيش أصناف لسه — اضغط «صنف جديد».</p>
+    </div>
+
+    <!-- إعدادات المحل -->
+    <div id="paneSettings" hidden>
+      <div class="a-toolbar">
+        <div>
+          <h1>إعدادات المحل</h1>
+          <p class="a-sub">اللي يتكتب هنا بيظهر على الموقع فورًا.</p>
+        </div>
+      </div>
+
+      <form class="a-form a-card" id="shopForm" novalidate>
+        <label>اسم المحل
+          <input type="text" id="sName" placeholder="محمصات الإيمان">
+        </label>
+        <label>الاسم بالإنجليزي
+          <input type="text" id="sNameEn" placeholder="E1 · EMAN NUTS" dir="ltr">
+        </label>
+        <label>الشعار (العبارة الكبيرة)
+          <input type="text" id="sTagline" placeholder="أجود المكسرات لأنفع اللحظات">
+        </label>
+        <label>الوصف تحت الشعار
+          <textarea id="sLead" rows="3" placeholder="من قلب المحمصة لسفرتك..."></textarea>
+        </label>
+
+        <div class="a-row2">
+          <label>رقم التليفون 1
+            <input type="text" id="sPhone1" dir="ltr" placeholder="01026055521">
+          </label>
+          <label>رقم التليفون 2
+            <input type="text" id="sPhone2" dir="ltr" placeholder="01026055539">
+          </label>
+        </div>
+        <div class="a-row2">
+          <label>رقم التليفون 3
+            <input type="text" id="sPhone3" dir="ltr" placeholder="01026055528">
+          </label>
+          <label>رقم واتساب الطلبات
+            <input type="text" id="sWhats" dir="ltr" placeholder="201026055521">
+          </label>
+        </div>
+
+        <label>العنوان
+          <input type="text" id="sAddress" placeholder="مثال: الجيزة، الدقي">
+        </label>
+        <label>مناطق التوصيل (افصل بينهم بفاصلة)
+          <input type="text" id="sAreas" placeholder="القاهرة، الجيزة">
+        </label>
+        <div class="a-row2">
+          <label>سعر التوصيل (ج)
+            <input type="number" id="sFee" min="0" step="1" placeholder="0">
+          </label>
+          <label>المواعيد
+            <input type="text" id="sHours" placeholder="يوميًا من 10 ص لـ 11 م">
+          </label>
+        </div>
+        <label>لينك إنستجرام
+          <input type="text" id="sInsta" dir="ltr" placeholder="https://www.instagram.com/elemannuts">
+        </label>
+
+        <p class="a-err" id="shopErr" role="alert" hidden></p>
+        <div class="a-modal-foot">
+          <button class="a-btn a-btn-gold" type="submit" id="shopSave">حفظ الإعدادات</button>
+        </div>
+      </form>
+    </div>
   </section>
 </main>
 
@@ -131,6 +209,6 @@
 <div class="a-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="firebase-config.js"></script>
-<script src="admin.js"></script>
+<script type="module" src="admin.js"></script>
 </body>
 </html>
