@@ -1,20 +1,22 @@
 /* ============================================================
    إعدادات Firebase — الملف الوحيد اللي بيتعدّل
    ------------------------------------------------------------
-   خطوات بسيطة:
-   1) اعمل مشروع على https://console.firebase.google.com
-   2) Authentication ← Sign-in method ← Email/Password ← Enable
-      وبعدين Users ← Add user (إيميل وباسورد الأدمن)
-   3) Firestore Database ← Create database (Production mode)
-      وبعدين Rules ← الصق محتوى firestore.rules
-   4) Project settings ← Your apps ← Web app ← انسخ apiKey و projectId
-      وحطهم تحت مكان القيم المؤقتة
+   المشروع: eleman-nuts (Firebase Console ← Project settings)
+   القيم دي بتاعة الويب app بتاع المشروع.
    ------------------------------------------------------------
-   لحد ما تحط القيم الحقيقية، الموقع بيشتغل ببيانات تجريبية
-   من app.js ومش بيعمل أي طلب على النت.
+   ملاحظة: UID حساب الأدمن مش هنا — مكانه في ملف firestore.rules
+   (المتغير adminUid) وده اللي بيحمي الكتابة على الداتا.
    ============================================================ */
 
 window.FIREBASE_CONFIG = {
-  apiKey: "PUT_YOUR_API_KEY_HERE",
-  projectId: "PUT_YOUR_PROJECT_ID_HERE"
+  apiKey: "AIzaSyAvo7r2t1lGR72Nw7v7HaDi_meXzVWj9q0",
+  authDomain: "eleman-nuts.firebaseapp.com",
+  projectId: "eleman-nuts",
+  storageBucket: "eleman-nuts.firebasestorage.app",
+  messagingSenderId: "562391457346",
+  appId: "1:562391457346:web:5cc061b320eb4c287517db",
+
+  /* أول ما تضيف أصنافك من لوحة التحكم، خليها false
+     (وهي true معناها: لو قاعدة الأصناف فاضية، الموقع يعرض بيانات تجريبية) */
+  useDemoWhenEmpty: true
 };
